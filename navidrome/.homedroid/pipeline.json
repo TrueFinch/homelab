@@ -1,0 +1,6 @@
+[
+  {
+    "name": "version check",
+    "run": "./navidrome --version | grep -q \"^$(sed -n 's/^VERSION=//p' build.sh) \""
+  }
+]

@@ -1,0 +1,47 @@
+# Branches for Homedroid deploys.
+#
+# Homedroid has no "watch paths": a Git deploy follows a whole branch.
+# So each app (a top-level folder with a start.sh) is published to its own
+# deploy-<folder> branch, with the folder's contents at the root. git subtree
+# split is deterministic: if the folder hasn't changed, the commit is the same,
+# the branch doesn't move and Homedroid restarts nothing.
+#
+# Don't edit deploy-* branches by hand: every push to main overwrites them.
+name: deploy-branches
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-branches
+  cancel-in-progress: false
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update deploy-* branches
+        run: |
+          set -eu
+          for dir in */; do
+            app="${dir%/}"
+            [ -f "$app/start.sh" ] || continue
+            sha=$(git subtree split --prefix="$app" HEAD)
+            branch="deploy-$app"
+            current=$(git rev-parse -q --verify "refs/remotes/origin/$branch" || true)
+            if [ "$sha" = "$current" ]; then
+              echo "$app: unchanged ($sha)"
+            else
+              echo "$app: $current -> $sha"
+              git push --force origin "$sha:refs/heads/$branch"
+            fi
+          done

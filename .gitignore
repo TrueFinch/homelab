@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Local notes and Claude Code settings (network and server details, not for a public repo)
+CLAUDE.md
+.mcp.json
+.claude/
+
+# Downloaded releases and built archives (large binaries)
+*.tar.gz
+*_checksums.txt

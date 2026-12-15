@@ -1,0 +1,3 @@
+# Scripts run on the phone (Alpine/Android sh): LF only, a stray \r breaks them
+* text=auto eol=lf
+*.sh text eol=lf
