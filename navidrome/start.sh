@@ -16,10 +16,11 @@ PORT="${PORT:-4533}"
 # Homedroid's deploy unpacker doesn't preserve the executable bit
 chmod +x "$HERE/navidrome"
 
-# Consistent nightly database backup by Navidrome itself, keeping 7 copies
+# Consistent nightly database backup by Navidrome itself, keeping 7 copies.
+# Deploys run in UTC, so 23:00 here is 04:00 local time (UTC+5).
 backup_env() {
     export ND_BACKUP_PATH="${ND_BACKUP_PATH:-$ND_DATAFOLDER/backups/nightly}"
-    export ND_BACKUP_SCHEDULE="${ND_BACKUP_SCHEDULE:-0 4 * * *}"
+    export ND_BACKUP_SCHEDULE="${ND_BACKUP_SCHEDULE:-0 23 * * *}"
     export ND_BACKUP_COUNT="${ND_BACKUP_COUNT:-7}"
     mkdir -p "$ND_MUSICFOLDER" "$ND_DATAFOLDER" "$ND_BACKUP_PATH"
 }
