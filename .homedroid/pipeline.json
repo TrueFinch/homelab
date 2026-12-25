@@ -1,0 +1,6 @@
+[
+  {
+    "name": "version check",
+    "run": "grep -q \"\\\"Version\\\": \\\"$(sed -n 's/^VERSION=//p' build.sh)\\\"\" app/version.json"
+  }
+]
