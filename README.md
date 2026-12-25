@@ -15,6 +15,8 @@ Apps for a home server running Homedroid on an old Android phone.
 
 Step-by-step guide: [docs/deploy.md](docs/deploy.md).
 
+Using the same service addresses at home and away: [docs/tailscale.md](docs/tailscale.md).
+
 ## Apps
 
 | Folder | What | Port | Deploy branch |
