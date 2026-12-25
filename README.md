@@ -17,6 +17,8 @@ Step-by-step guide: [docs/deploy.md](docs/deploy.md).
 
 Using the same service addresses at home and away: [docs/tailscale.md](docs/tailscale.md).
 
+Ideas for later: [docs/ideas.md](docs/ideas.md).
+
 ## Apps
 
 | Folder | What | Port | Deploy branch |
