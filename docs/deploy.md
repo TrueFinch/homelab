@@ -74,6 +74,26 @@ from this repository. Recreate it once with the steps below. For a new app, skip
 
 7. Once everything works, delete the backup from step 3.
 
+### Grocy
+
+A new app, so skip steps 3 and 4. The fields for step 5:
+
+| Field | Value |
+|---|---|
+| Name | `grocy` |
+| Repository URL | `https://github.com/TrueFinch/homelab.git` |
+| Branch | `deploy-grocy` |
+| Runtime | PHP (not "Detect automatically": there is no `index.php` at the root) |
+| Build command | `sh build.sh` |
+| Start command | `sh start.sh` |
+| Port | `9283` |
+| Redeploy when the branch changes | checked |
+| Pipeline steps | empty |
+
+Then open `http://<phone-ip>:9283`, log in as `admin` / `admin` and **change the password right away**.
+The data is in `/var/lib/grocy-homelab` inside Alpine; from the Android shell that is
+`/data/user/0/dev.homedroid/files/alpine/var/lib/grocy-homelab`. Set the currency in its `config.php` (`Setting('CURRENCY', ...)`) before entering prices.
+
 ## Updating an app
 
 1. Edit the app's folder in `main`. For a new Navidrome version, change `VERSION` and `SHA256`
@@ -84,6 +104,12 @@ from this repository. Recreate it once with the steps below. For a new app, skip
    To skip the wait, press **Redeploy** in the dashboard once the Action has passed.
 
 Never edit `deploy-*` branches by hand: the next push to `main` overwrites them.
+
+### PHP security updates for Grocy
+
+`grocy/build.sh` installs PHP but doesn't upgrade it, because Alpine is shared with the other apps.
+PHP is upgraded together with the other Alpine packages when Homedroid updates them.
+Restart the deploy afterwards, so that it runs the new version.
 
 ## Rolling back
 
@@ -99,6 +125,10 @@ may not work with the new database. In that case also restore the copy made befo
 stop the deploy, then replace all `navidrome.db*` files in the data folder with the ones from
 `backups/pre-deploy/<timestamp>/` in the same folder. Remove the current `-wal` and `-shm` files
 too, so they don't get mixed with the restored database.
+
+Grocy's migrations are irreversible too. Its copies are complete single files: stop the deploy, delete
+`grocy.db*` in `/var/lib/grocy-homelab` and copy `grocy.db` there from `backups/pre-deploy/<timestamp>/`,
+or a `backups/nightly/grocy-<date>.db` renamed to `grocy.db`. Pictures are not included in these copies.
 
 ## Troubleshooting
 

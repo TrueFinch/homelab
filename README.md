@@ -19,7 +19,17 @@ Step-by-step guide: [docs/deploy.md](docs/deploy.md).
 
 | Folder | What | Port | Deploy branch |
 |---|---|---|---|
+| [`grocy`](grocy) | [Grocy](https://grocy.info), kitchen stock, recipes and shopping lists | 9283 | `deploy-grocy` |
 | [`navidrome`](navidrome) | [Navidrome](https://www.navidrome.org), music streaming (Subsonic API) | 4533 | `deploy-navidrome` |
+
+### grocy
+
+- Build command: `sh build.sh`. Installs PHP from the Alpine repositories, downloads the release,
+  verifies its sha256 and copies the database before the deploy.
+- Start command: `sh start.sh`. Serves Grocy with PHP's built-in web server and makes a nightly database backup.
+- To update the version, change `VERSION` and `SHA256` in [`grocy/build.sh`](grocy/build.sh).
+- The database, `config.php`, pictures and backups are in `/var/lib/grocy-homelab` inside Alpine (outside the deploy folder).
+- Keep it inside the LAN or a VPN: PHP's built-in server is not meant to face the internet.
 
 ### navidrome
 
