@@ -12,7 +12,7 @@ SHA256=3f2a9348b882eff50c8317cbcf297793700e8a98a1a0d8b31473453c3db19dbb
 
 ARCHIVE="navidrome_${VERSION}_linux_arm64.tar.gz"
 URL="https://github.com/navidrome/navidrome/releases/download/v${VERSION}/${ARCHIVE}"
-DATA="${ND_DATAFOLDER:-/mnt/homedroid/navidrome-data}"
+DATA="${ND_DATAFOLDER:-/var/lib/navidrome-homelab/data}"
 KEEP_PREDEPLOY=3
 
 cd "$(dirname "$0")"

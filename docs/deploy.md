@@ -5,6 +5,16 @@ The examples use `navidrome`; for another app, substitute its folder name, port 
 
 `<phone-ip>` is the phone's LAN address. `ssh homedroid` is an alias from `~/.ssh/config`.
 
+## Where app data lives
+
+Since version 1.3.0, Homedroid doesn't give deploys access to the SSH home folder (`/mnt/homedroid`).
+Keep app data inside Alpine, in its own folder under `/var/lib`, never in `~` or in the deploy folder.
+
+| Seen from | Navidrome data folder |
+|---|---|
+| The deploy (`start.sh`, `build.sh`) | `/var/lib/navidrome-homelab/data` |
+| SSH | `/data/user/0/dev.homedroid/files/alpine/var/lib/navidrome-homelab/data` |
+
 ## Before pushing
 
 This repository is public, so check what is about to be published:
@@ -35,7 +45,7 @@ from this repository. Recreate it once with the steps below. For a new app, skip
    shouldn't touch it, but a copy costs little:
 
    ```sh
-   ssh homedroid 'cp -rp ~/navidrome-data ~/navidrome-data.bak-$(date +%Y%m%d-%H%M%S)'
+   ssh homedroid 'cd /data/user/0/dev.homedroid/files/alpine/var/lib/navidrome-homelab && cp -rp data data.bak-$(date +%Y%m%d-%H%M%S)'
    ```
 
 4. Delete the old deploy in the Homedroid dashboard. The app is down until step 5 finishes.
@@ -53,13 +63,14 @@ from this repository. Recreate it once with the steps below. For a new app, skip
    | Port | `4533` |
    | Redeploy when the branch changes | checked |
    | Pipeline steps | empty, so `.homedroid/pipeline.json` is used |
+   | Env | empty; `ALLOW_NEW_DB=1` only for a brand-new Navidrome with no database, removed after the first start |
 
 6. Check the result:
    - The deploy is `running` in the dashboard.
    - `http://<phone-ip>:4533` opens and your existing user can log in.
    - **If Navidrome offers to create an admin, stop and don't create one.** It means the
      old database wasn't found. Check `ND_DATAFOLDER` in `navidrome/start.sh` and that
-     `~/navidrome-data/navidrome.db` exists on the phone.
+     `navidrome.db` exists in the data folder on the phone.
 
 7. Once everything works, delete the backup from step 3.
 
@@ -85,8 +96,8 @@ git push
 
 Navidrome's database migrations are irreversible, so after a version upgrade the old binary
 may not work with the new database. In that case also restore the copy made before the deploy:
-stop the deploy, then replace all `navidrome.db*` files in `~/navidrome-data` with the ones from
-`~/navidrome-data/backups/pre-deploy/<timestamp>/`. Remove the current `-wal` and `-shm` files
+stop the deploy, then replace all `navidrome.db*` files in the data folder with the ones from
+`backups/pre-deploy/<timestamp>/` in the same folder. Remove the current `-wal` and `-shm` files
 too, so they don't get mixed with the restored database.
 
 ## Troubleshooting
@@ -97,6 +108,8 @@ too, so they don't get mixed with the restored database.
 | The branch moved, but the app wasn't redeployed | The deploy's Branch field and the Redeploy checkbox |
 | The build fails | `files/logs/jobs.log` on the phone |
 | The build passes, but the app doesn't start | `files/logs/deploy-<name>.log` on the phone |
+| `No database at ..., not starting` | The data folder is missing or the path is wrong. Don't set `ALLOW_NEW_DB` if you had data before |
+| An app lost its data after a Homedroid update | The [Homedroid release notes](https://github.com/sudiptacmd/homedroid/releases): folder access may have changed |
 | `no modules specified` | The Go runtime needs a `go.mod` in the app's folder |
 
 To read a log over SSH:

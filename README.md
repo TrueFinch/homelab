@@ -26,4 +26,5 @@ Step-by-step guide: [docs/deploy.md](docs/deploy.md).
 - Build command: `sh build.sh`. Downloads the release, verifies its sha256 and copies the database before the deploy.
 - Start command: `sh start.sh`.
 - To update the version, change `VERSION` and `SHA256` in [`navidrome/build.sh`](navidrome/build.sh).
-- Music is in `~/music`; the database and backups are in `~/navidrome-data` (outside the deploy folder).
+- Music, the database and backups are in `/var/lib/navidrome-homelab` inside Homedroid's Alpine (outside the deploy folder).
+  For uploads over SSH, `~/music` links to the music folder.
